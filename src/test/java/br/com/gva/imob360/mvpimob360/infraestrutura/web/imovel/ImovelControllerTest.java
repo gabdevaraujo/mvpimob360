@@ -1,0 +1,109 @@
+package br.com.gva.imob360.mvpimob360.infraestrutura.web.imovel;
+
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.*;
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.AtualizarImovelDTO;
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.CriarImovelDTO;
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Collections;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(ImovelController.class)
+class ImovelControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private CriarImovelCasoDeUso criarImovelCasoDeUso;
+    @MockBean
+    private BuscarImovelCasoDeUso buscarImovelCasoDeUso;
+    @MockBean
+    private ListarImoveisCasoDeUso listarImoveisCasoDeUso;
+    @MockBean
+    private AtualizarImovelCasoDeUso atualizarImovelCasoDeUso;
+    @MockBean
+    private DeletarImovelCasoDeUso deletarImovelCasoDeUso;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Test
+    void criarImovel_deveRetornarCreated() throws Exception {
+        // Arrange
+        CriarImovelDTO criarImovelDTO = CriarImovelDTO.builder().build();
+        ImovelResponseDTO imovelResponseDTO = ImovelResponseDTO.builder().idAmigavel(1L).build();
+        when(criarImovelCasoDeUso.executar(any(CriarImovelDTO.class))).thenReturn(imovelResponseDTO);
+
+        // Act & Assert
+        mockMvc.perform(post("/v1/imoveis")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(criarImovelDTO)))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
+                .andExpect(jsonPath("$.idAmigavel").value(1L));
+    }
+
+    @Test
+    void buscarImovelPorIdAmigavel_deveRetornarOk() throws Exception {
+        // Arrange
+        Long idAmigavel = 1L;
+        ImovelResponseDTO imovelResponseDTO = ImovelResponseDTO.builder().idAmigavel(idAmigavel).build();
+        when(buscarImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
+
+        // Act & Assert
+        mockMvc.perform(get("/v1/imoveis/{idAmigavel}", idAmigavel))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idAmigavel").value(idAmigavel));
+    }
+
+    @Test
+    void listarImoveis_deveRetornarOk() throws Exception {
+        // Arrange
+        when(listarImoveisCasoDeUso.executar()).thenReturn(Collections.emptyList());
+
+        // Act & Assert
+        mockMvc.perform(get("/v1/imoveis"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void atualizarImovel_deveRetornarOk() throws Exception {
+        // Arrange
+        Long idAmigavel = 1L;
+        AtualizarImovelDTO atualizarImovelDTO = AtualizarImovelDTO.builder().build();
+        ImovelResponseDTO imovelResponseDTO = ImovelResponseDTO.builder().idAmigavel(idAmigavel).build();
+        when(atualizarImovelCasoDeUso.executar(eq(idAmigavel), any(AtualizarImovelDTO.class))).thenReturn(imovelResponseDTO);
+
+        // Act & Assert
+        mockMvc.perform(put("/v1/imoveis/{idAmigavel}", idAmigavel)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(atualizarImovelDTO)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idAmigavel").value(idAmigavel));
+    }
+
+    @Test
+    void deletarImovel_deveRetornarNoContent() throws Exception {
+        // Arrange
+        Long idAmigavel = 1L;
+        doNothing().when(deletarImovelCasoDeUso).executar(idAmigavel);
+
+        // Act & Assert
+        mockMvc.perform(delete("/v1/imoveis/{idAmigavel}", idAmigavel))
+                .andExpect(status().isNoContent());
+    }
+}

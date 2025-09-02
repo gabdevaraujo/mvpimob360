@@ -1,0 +1,15 @@
+{
+    "codigoReferencia": "AP001-UPDATED",
+    "tipo": "APARTAMENTO",
+    "preco": 600000.00,
+    "descricao": "Lindo apartamento com vista para o mar, TOTALMENTE REFORMADO!",
+    "dormitorios": 3,
+    "banheiros": 2,
+    "area": 80.0,
+    "logradouro": "Av. Beira Mar",
+    "numero": "123",
+    "bairro": "Centro",
+    "cidade": "Florianópolis",
+    "estado": "SC",
+    "cep": "88015-000"
+}

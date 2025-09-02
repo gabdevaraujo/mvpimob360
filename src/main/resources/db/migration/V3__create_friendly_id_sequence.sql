@@ -1,0 +1,1 @@
+CREATE SEQUENCE imovel_id_amigavel_seq START WITH 1000 INCREMENT BY 1;
