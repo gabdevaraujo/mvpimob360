@@ -4,6 +4,7 @@ import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.*;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.AtualizarImovelDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.CriarImovelDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
+import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.StatusImovel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,12 @@ class ImovelControllerTest {
     private AtualizarImovelCasoDeUso atualizarImovelCasoDeUso;
     @MockBean
     private DeletarImovelCasoDeUso deletarImovelCasoDeUso;
+    @MockBean
+    private PublicarImovelCasoDeUso publicarImovelCasoDeUso;
+    @MockBean
+    private DesativarImovelCasoDeUso desativarImovelCasoDeUso;
+    @MockBean
+    private VenderImovelCasoDeUso venderImovelCasoDeUso;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -105,5 +112,56 @@ class ImovelControllerTest {
         // Act & Assert
         mockMvc.perform(delete("/v1/imoveis/{idAmigavel}", idAmigavel))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void publicarImovel_deveRetornarOk() throws Exception {
+        // Arrange
+        Long idAmigavel = 1L;
+        ImovelResponseDTO imovelResponseDTO = ImovelResponseDTO.builder()
+                .idAmigavel(idAmigavel)
+                .status(StatusImovel.DISPONIVEL)
+                .build();
+        when(publicarImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
+
+        // Act & Assert
+        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/publicar", idAmigavel))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idAmigavel").value(idAmigavel))
+                .andExpect(jsonPath("$.status").value(StatusImovel.DISPONIVEL.toString()));
+    }
+
+    @Test
+    void desativarImovel_deveRetornarOk() throws Exception {
+        // Arrange
+        Long idAmigavel = 1L;
+        ImovelResponseDTO imovelResponseDTO = ImovelResponseDTO.builder()
+                .idAmigavel(idAmigavel)
+                .status(StatusImovel.DESATIVADO)
+                .build();
+        when(desativarImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
+
+        // Act & Assert
+        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/desativar", idAmigavel))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idAmigavel").value(idAmigavel))
+                .andExpect(jsonPath("$.status").value(StatusImovel.DESATIVADO.toString()));
+    }
+
+    @Test
+    void venderImovel_deveRetornarOk() throws Exception {
+        // Arrange
+        Long idAmigavel = 1L;
+        ImovelResponseDTO imovelResponseDTO = ImovelResponseDTO.builder()
+                .idAmigavel(idAmigavel)
+                .status(StatusImovel.VENDIDO)
+                .build();
+        when(venderImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
+
+        // Act & Assert
+        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/vender", idAmigavel))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idAmigavel").value(idAmigavel))
+                .andExpect(jsonPath("$.status").value(StatusImovel.VENDIDO.toString()));
     }
 }

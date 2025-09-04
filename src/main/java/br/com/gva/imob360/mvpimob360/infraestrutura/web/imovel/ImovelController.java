@@ -1,10 +1,6 @@
 package br.com.gva.imob360.mvpimob360.infraestrutura.web.imovel;
 
-import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.AtualizarImovelCasoDeUso;
-import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.BuscarImovelCasoDeUso;
-import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.CriarImovelCasoDeUso;
-import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.DeletarImovelCasoDeUso;
-import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.ListarImoveisCasoDeUso;
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.*;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.AtualizarImovelDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.CriarImovelDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
@@ -26,6 +22,9 @@ public class ImovelController {
     private final ListarImoveisCasoDeUso listarImoveisCasoDeUso;
     private final AtualizarImovelCasoDeUso atualizarImovelCasoDeUso;
     private final DeletarImovelCasoDeUso deletarImovelCasoDeUso;
+    private final PublicarImovelCasoDeUso publicarImovelCasoDeUso;
+    private final DesativarImovelCasoDeUso desativarImovelCasoDeUso;
+    private final VenderImovelCasoDeUso venderImovelCasoDeUso;
 
     @PostMapping
     public ResponseEntity<ImovelResponseDTO> criarImovel(@RequestBody CriarImovelDTO criarImovelDTO) {
@@ -61,5 +60,23 @@ public class ImovelController {
     public ResponseEntity<Void> deletarImovel(@PathVariable Long idAmigavel) {
         deletarImovelCasoDeUso.executar(idAmigavel);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{idAmigavel}/publicar")
+    public ResponseEntity<ImovelResponseDTO> publicarImovel(@PathVariable Long idAmigavel) {
+        ImovelResponseDTO imovelPublicado = publicarImovelCasoDeUso.executar(idAmigavel);
+        return ResponseEntity.ok(imovelPublicado);
+    }
+
+    @PostMapping("/{idAmigavel}/desativar")
+    public ResponseEntity<ImovelResponseDTO> desativarImovel(@PathVariable Long idAmigavel) {
+        ImovelResponseDTO imovelDesativado = desativarImovelCasoDeUso.executar(idAmigavel);
+        return ResponseEntity.ok(imovelDesativado);
+    }
+
+    @PostMapping("/{idAmigavel}/vender")
+    public ResponseEntity<ImovelResponseDTO> venderImovel(@PathVariable Long idAmigavel) {
+        ImovelResponseDTO imovelVendido = venderImovelCasoDeUso.executar(idAmigavel);
+        return ResponseEntity.ok(imovelVendido);
     }
 }
