@@ -3,7 +3,10 @@ package br.com.gva.imob360.mvpimob360.infraestrutura.web.imovel;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.*;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.AtualizarImovelDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.CriarImovelDTO;
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
+import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.StatusImovel;
+import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.TipoImovel;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -45,8 +48,20 @@ public class ImovelController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ImovelResponseDTO>> listarImoveis() {
-        List<ImovelResponseDTO> imoveis = listarImoveisCasoDeUso.executar();
+    public ResponseEntity<List<ImovelResponseDTO>> listarImoveis(
+            @RequestParam(required = false) TipoImovel tipo,
+            @RequestParam(required = false) String cidade,
+            @RequestParam(required = false) String bairro,
+            @RequestParam(required = false) StatusImovel status) {
+
+        ImovelFiltroDTO filtro = ImovelFiltroDTO.builder()
+                .tipo(tipo)
+                .cidade(cidade)
+                .bairro(bairro)
+                .status(status)
+                .build();
+
+        List<ImovelResponseDTO> imoveis = listarImoveisCasoDeUso.executar(filtro);
         return ResponseEntity.ok(imoveis);
     }
 

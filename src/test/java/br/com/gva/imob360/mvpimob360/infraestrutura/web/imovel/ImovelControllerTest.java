@@ -3,10 +3,13 @@ package br.com.gva.imob360.mvpimob360.infraestrutura.web.imovel;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.casodeuso.*;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.AtualizarImovelDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.CriarImovelDTO;
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.StatusImovel;
+import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.TipoImovel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -15,10 +18,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -78,13 +81,24 @@ class ImovelControllerTest {
     }
 
     @Test
-    void listarImoveis_deveRetornarOk() throws Exception {
+    void listarImoveis_devePassarFiltrosCorretamente() throws Exception {
         // Arrange
-        when(listarImoveisCasoDeUso.executar()).thenReturn(Collections.emptyList());
+        when(listarImoveisCasoDeUso.executar(any(ImovelFiltroDTO.class))).thenReturn(Collections.emptyList());
+        ArgumentCaptor<ImovelFiltroDTO> filtroCaptor = ArgumentCaptor.forClass(ImovelFiltroDTO.class);
 
         // Act & Assert
-        mockMvc.perform(get("/v1/imoveis"))
+        mockMvc.perform(get("/v1/imoveis")
+                        .param("tipo", "APARTAMENTO")
+                        .param("cidade", "Curitiba")
+                        .param("status", "DISPONIVEL"))
                 .andExpect(status().isOk());
+
+        verify(listarImoveisCasoDeUso).executar(filtroCaptor.capture());
+        ImovelFiltroDTO filtro = filtroCaptor.getValue();
+        assertThat(filtro.getTipo()).isEqualTo(TipoImovel.APARTAMENTO);
+        assertThat(filtro.getCidade()).isEqualTo("Curitiba");
+        assertThat(filtro.getStatus()).isEqualTo(StatusImovel.DISPONIVEL);
+        assertThat(filtro.getBairro()).isNull();
     }
 
     @Test

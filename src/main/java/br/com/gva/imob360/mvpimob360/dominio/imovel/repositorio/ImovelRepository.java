@@ -1,5 +1,6 @@
 package br.com.gva.imob360.mvpimob360.dominio.imovel.repositorio;
 
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.agregado.Imovel;
 
 import java.util.List;
@@ -53,5 +54,7 @@ public interface ImovelRepository {
      * @param id O ID do imóvel a ser deletado.
      */
     void deletar(Long id);
+
+    List<Imovel> buscarPorFiltro(ImovelFiltroDTO filtro);
 
 }

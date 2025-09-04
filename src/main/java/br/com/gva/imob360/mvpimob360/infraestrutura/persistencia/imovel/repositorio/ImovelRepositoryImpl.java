@@ -1,5 +1,6 @@
 package br.com.gva.imob360.mvpimob360.infraestrutura.persistencia.imovel.repositorio;
 
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.agregado.Imovel;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.repositorio.ImovelRepository;
 import br.com.gva.imob360.mvpimob360.infraestrutura.persistencia.imovel.entidade.ImovelJpa;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 public class ImovelRepositoryImpl implements ImovelRepository {
 
     private final ImovelSpringDataRepository repository;
+    private final ImovelSpecification imovelSpecification;
 
     @Override
     public Imovel salvar(Imovel imovel) {
@@ -56,5 +58,12 @@ public class ImovelRepositoryImpl implements ImovelRepository {
     @Override
     public void deletar(Long id) {
         repository.findByIdAmigavel(id).ifPresent(repository::delete);
+    }
+
+    @Override
+    public List<Imovel> buscarPorFiltro(ImovelFiltroDTO filtro) {
+        return repository.findAll(imovelSpecification.comFiltro(filtro)).stream()
+                .map(ImovelJpa::toDomain)
+                .collect(Collectors.toList());
     }
 }
