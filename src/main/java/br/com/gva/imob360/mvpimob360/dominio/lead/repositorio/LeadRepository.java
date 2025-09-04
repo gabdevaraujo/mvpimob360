@@ -1,5 +1,7 @@
 package br.com.gva.imob360.mvpimob360.dominio.lead.repositorio;
 
-public interface LeadRepository {
+import br.com.gva.imob360.mvpimob360.dominio.lead.agregado.Lead;
 
+public interface LeadRepository {
+    Lead salvar(Lead lead);
 }
