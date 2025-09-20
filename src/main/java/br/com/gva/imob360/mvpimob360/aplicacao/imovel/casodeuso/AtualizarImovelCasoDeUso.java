@@ -41,7 +41,9 @@ public class AtualizarImovelCasoDeUso {
                 novoPreco,
                 dto.getDescricao(),
                 dto.getDormitorios(),
+                dto.getSuites(),
                 dto.getBanheiros(),
+                dto.getVagasGaragem(),
                 dto.getArea(),
                 dto.getCaracteristicas(),
                 dto.getFotos()

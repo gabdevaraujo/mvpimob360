@@ -24,7 +24,9 @@ public class Imovel {
     private StatusImovel status;
     private String descricao;
     private Integer dormitorios;
+    private Integer suites;
     private Integer banheiros;
+    private Integer vagasGaragem;
     private BigDecimal area;
     private List<String> caracteristicas;
     private List<String> fotos;
@@ -32,14 +34,16 @@ public class Imovel {
     private LocalDateTime dataAtualizacao;
 
     @Builder
-    private Imovel(String codigoReferencia, TipoImovel tipo, Endereco endereco, Preco preco, String descricao, Integer dormitorios, Integer banheiros, BigDecimal area, List<String> caracteristicas, List<String> fotos) {
+    private Imovel(String codigoReferencia, TipoImovel tipo, Endereco endereco, Preco preco, String descricao, Integer dormitorios, Integer suites, Integer banheiros, Integer vagasGaragem, BigDecimal area, List<String> caracteristicas, List<String> fotos) {
         this.codigoReferencia = codigoReferencia;
         this.tipo = tipo;
         this.endereco = endereco;
         this.preco = preco;
         this.descricao = descricao;
         this.dormitorios = dormitorios;
+        this.suites = suites;
         this.banheiros = banheiros;
+        this.vagasGaragem = vagasGaragem;
         this.area = area;
         this.caracteristicas = caracteristicas;
         this.fotos = fotos;
@@ -64,7 +68,7 @@ public class Imovel {
 
     // NOVO MÉTODO DE ATUALIZAÇÃO
     public void atualizarDados(String codigoReferencia, TipoImovel tipo, Endereco endereco, Preco preco,
-                               String descricao, Integer dormitorios, Integer banheiros, BigDecimal area,
+                               String descricao, Integer dormitorios, Integer suites, Integer banheiros, Integer vagasGaragem, BigDecimal area,
                                List<String> caracteristicas, List<String> fotos) {
         this.codigoReferencia = codigoReferencia;
         this.tipo = tipo;
@@ -72,7 +76,9 @@ public class Imovel {
         this.preco = preco;
         this.descricao = descricao;
         this.dormitorios = dormitorios;
+        this.suites = suites;
         this.banheiros = banheiros;
+        this.vagasGaragem = vagasGaragem;
         this.area = area;
         this.caracteristicas = caracteristicas;
         this.fotos = fotos;

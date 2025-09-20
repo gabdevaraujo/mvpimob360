@@ -8,12 +8,13 @@ import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.StatusImovel;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.TipoImovel;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/imoveis")
@@ -48,11 +49,12 @@ public class ImovelController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ImovelResponseDTO>> listarImoveis(
+    public ResponseEntity<Page<ImovelResponseDTO>> listarImoveis(
             @RequestParam(required = false) TipoImovel tipo,
             @RequestParam(required = false) String cidade,
             @RequestParam(required = false) String bairro,
-            @RequestParam(required = false) StatusImovel status) {
+            @RequestParam(required = false) StatusImovel status,
+            Pageable pageable) {
 
         ImovelFiltroDTO filtro = ImovelFiltroDTO.builder()
                 .tipo(tipo)
@@ -61,7 +63,7 @@ public class ImovelController {
                 .status(status)
                 .build();
 
-        List<ImovelResponseDTO> imoveis = listarImoveisCasoDeUso.executar(filtro);
+        Page<ImovelResponseDTO> imoveis = listarImoveisCasoDeUso.executar(filtro, pageable);
         return ResponseEntity.ok(imoveis);
     }
 

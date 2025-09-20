@@ -5,12 +5,12 @@ import br.com.gva.imob360.mvpimob360.dominio.imovel.agregado.Imovel;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.repositorio.ImovelRepository;
 import br.com.gva.imob360.mvpimob360.infraestrutura.persistencia.imovel.entidade.ImovelJpa;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Component
 @AllArgsConstructor
@@ -49,21 +49,13 @@ public class ImovelRepositoryImpl implements ImovelRepository {
     }
 
     @Override
-    public List<Imovel> buscarTodos() {
-        return repository.findAll().stream()
-                .map(ImovelJpa::toDomain)
-                .collect(Collectors.toList());
-    }
-
-    @Override
     public void deletar(Long id) {
         repository.findByIdAmigavel(id).ifPresent(repository::delete);
     }
 
     @Override
-    public List<Imovel> buscarPorFiltro(ImovelFiltroDTO filtro) {
-        return repository.findAll(imovelSpecification.comFiltro(filtro)).stream()
-                .map(ImovelJpa::toDomain)
-                .collect(Collectors.toList());
+    public Page<Imovel> buscarPorFiltro(ImovelFiltroDTO filtro, Pageable pageable) {
+        return repository.findAll(imovelSpecification.comFiltro(filtro), pageable)
+                .map(ImovelJpa::toDomain);
     }
 }

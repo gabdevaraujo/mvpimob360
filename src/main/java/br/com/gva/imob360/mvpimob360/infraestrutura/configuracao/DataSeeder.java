@@ -1,5 +1,6 @@
 package br.com.gva.imob360.mvpimob360.infraestrutura.configuracao;
 
+import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.agregado.Imovel;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.TipoImovel;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.repositorio.ImovelRepository;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -25,7 +27,7 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (imovelRepository.buscarTodos().isEmpty()) {
+        if (imovelRepository.buscarPorFiltro(new ImovelFiltroDTO(), Pageable.unpaged()).isEmpty()) {
             log.info(">>> Populando banco de dados com dados de teste...");
 
             // Imóvel 1

@@ -1,0 +1,2 @@
+ALTER TABLE imoveis ADD COLUMN suites INTEGER;
+ALTER TABLE imoveis ADD COLUMN vagas_garagem INTEGER;

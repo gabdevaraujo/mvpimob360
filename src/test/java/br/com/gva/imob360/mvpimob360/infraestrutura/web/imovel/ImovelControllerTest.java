@@ -7,13 +7,22 @@ import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelResponseDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.StatusImovel;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.enums.TipoImovel;
+import br.com.gva.imob360.mvpimob360.infraestrutura.seguranca.jwt.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
@@ -21,11 +30,14 @@ import java.util.Collections;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ImovelController.class)
+@Import({br.com.gva.imob360.mvpimob360.infraestrutura.configuracao.SecurityConfig.class, JwtUtil.class})
 class ImovelControllerTest {
 
     @Autowired
@@ -47,9 +59,23 @@ class ImovelControllerTest {
     private DesativarImovelCasoDeUso desativarImovelCasoDeUso;
     @MockBean
     private VenderImovelCasoDeUso venderImovelCasoDeUso;
+    @MockBean
+    private UserDetailsService userDetailsService;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    private String adminToken;
+
+    @BeforeEach
+    void setUp() {
+        UserDetails adminDetails = User.withUsername("admin").password("password").roles("ADMIN").build();
+        when(userDetailsService.loadUserByUsername("admin")).thenReturn(adminDetails);
+        adminToken = jwtUtil.generateToken(adminDetails);
+    }
 
     @Test
     void criarImovel_deveRetornarCreated() throws Exception {
@@ -60,8 +86,9 @@ class ImovelControllerTest {
 
         // Act & Assert
         mockMvc.perform(post("/v1/imoveis")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(criarImovelDTO)))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(criarImovelDTO)))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.idAmigavel").value(1L));
@@ -81,24 +108,35 @@ class ImovelControllerTest {
     }
 
     @Test
-    void listarImoveis_devePassarFiltrosCorretamente() throws Exception {
+    void listarImoveis_deveRetornarPaginaDeImoveis() throws Exception {
         // Arrange
-        when(listarImoveisCasoDeUso.executar(any(ImovelFiltroDTO.class))).thenReturn(Collections.emptyList());
+        when(listarImoveisCasoDeUso.executar(any(ImovelFiltroDTO.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(Collections.emptyList()));
         ArgumentCaptor<ImovelFiltroDTO> filtroCaptor = ArgumentCaptor.forClass(ImovelFiltroDTO.class);
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
 
         // Act & Assert
         mockMvc.perform(get("/v1/imoveis")
                         .param("tipo", "APARTAMENTO")
                         .param("cidade", "Curitiba")
-                        .param("status", "DISPONIVEL"))
-                .andExpect(status().isOk());
+                        .param("status", "DISPONIVEL")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.totalPages").exists())
+                .andExpect(jsonPath("$.totalElements").exists());
 
-        verify(listarImoveisCasoDeUso).executar(filtroCaptor.capture());
+        verify(listarImoveisCasoDeUso).executar(filtroCaptor.capture(), pageableCaptor.capture());
         ImovelFiltroDTO filtro = filtroCaptor.getValue();
         assertThat(filtro.getTipo()).isEqualTo(TipoImovel.APARTAMENTO);
         assertThat(filtro.getCidade()).isEqualTo("Curitiba");
         assertThat(filtro.getStatus()).isEqualTo(StatusImovel.DISPONIVEL);
         assertThat(filtro.getBairro()).isNull();
+
+        Pageable pageable = pageableCaptor.getValue();
+        assertThat(pageable.getPageNumber()).isEqualTo(0);
+        assertThat(pageable.getPageSize()).isEqualTo(10);
     }
 
     @Test
@@ -111,8 +149,9 @@ class ImovelControllerTest {
 
         // Act & Assert
         mockMvc.perform(put("/v1/imoveis/{idAmigavel}", idAmigavel)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(atualizarImovelDTO)))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(atualizarImovelDTO)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idAmigavel").value(idAmigavel));
     }
@@ -124,7 +163,8 @@ class ImovelControllerTest {
         doNothing().when(deletarImovelCasoDeUso).executar(idAmigavel);
 
         // Act & Assert
-        mockMvc.perform(delete("/v1/imoveis/{idAmigavel}", idAmigavel))
+        mockMvc.perform(delete("/v1/imoveis/{idAmigavel}", idAmigavel)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
                 .andExpect(status().isNoContent());
     }
 
@@ -139,7 +179,8 @@ class ImovelControllerTest {
         when(publicarImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
 
         // Act & Assert
-        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/publicar", idAmigavel))
+        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/publicar", idAmigavel)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idAmigavel").value(idAmigavel))
                 .andExpect(jsonPath("$.status").value(StatusImovel.DISPONIVEL.toString()));
@@ -156,7 +197,8 @@ class ImovelControllerTest {
         when(desativarImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
 
         // Act & Assert
-        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/desativar", idAmigavel))
+        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/desativar", idAmigavel)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idAmigavel").value(idAmigavel))
                 .andExpect(jsonPath("$.status").value(StatusImovel.DESATIVADO.toString()));
@@ -173,9 +215,22 @@ class ImovelControllerTest {
         when(venderImovelCasoDeUso.executar(idAmigavel)).thenReturn(imovelResponseDTO);
 
         // Act & Assert
-        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/vender", idAmigavel))
+        mockMvc.perform(post("/v1/imoveis/{idAmigavel}/vender", idAmigavel)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idAmigavel").value(idAmigavel))
                 .andExpect(jsonPath("$.status").value(StatusImovel.VENDIDO.toString()));
+    }
+
+    @Test
+    void criarImovel_semAutenticacao_deveRetornarForbidden() throws Exception {
+        // Arrange
+        CriarImovelDTO criarImovelDTO = CriarImovelDTO.builder().build();
+
+        // Act & Assert
+        mockMvc.perform(post("/v1/imoveis")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(criarImovelDTO)))
+                .andExpect(status().isForbidden());
     }
 }

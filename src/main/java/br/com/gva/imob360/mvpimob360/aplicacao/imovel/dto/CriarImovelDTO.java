@@ -15,7 +15,9 @@ public class CriarImovelDTO {
     private BigDecimal preco;
     private String descricao;
     private Integer dormitorios;
+    private Integer suites;
     private Integer banheiros;
+    private Integer vagasGaragem;
     private BigDecimal area;
     private List<String> caracteristicas;
     private List<String> fotos;

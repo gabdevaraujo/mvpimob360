@@ -2,8 +2,9 @@ package br.com.gva.imob360.mvpimob360.dominio.imovel.repositorio;
 
 import br.com.gva.imob360.mvpimob360.aplicacao.imovel.dto.ImovelFiltroDTO;
 import br.com.gva.imob360.mvpimob360.dominio.imovel.agregado.Imovel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -43,18 +44,11 @@ public interface ImovelRepository {
     Optional<Imovel> buscarPorIdAmigavel(Long idAmigavel);
 
     /**
-     * Retorna uma lista de todos os imóveis.
-     * Em uma aplicação real, isso deveria incluir paginação.
-     * @return uma lista de Imoveis.
-     */
-    List<Imovel> buscarTodos();
-
-    /**
      * Deleta um Imovel pelo seu ID.
      * @param id O ID do imóvel a ser deletado.
      */
     void deletar(Long id);
 
-    List<Imovel> buscarPorFiltro(ImovelFiltroDTO filtro);
+    Page<Imovel> buscarPorFiltro(ImovelFiltroDTO filtro, Pageable pageable);
 
 }

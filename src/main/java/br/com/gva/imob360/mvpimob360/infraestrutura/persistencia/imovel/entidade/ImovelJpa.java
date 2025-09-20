@@ -50,7 +50,10 @@ public class ImovelJpa {
     private String descricao;
 
     private Integer dormitorios;
+    private Integer suites;
     private Integer banheiros;
+    @Column(name = "vagas_garagem")
+    private Integer vagasGaragem;
     private BigDecimal area;
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -78,7 +81,9 @@ public class ImovelJpa {
                 .status(imovel.getStatus())
                 .descricao(imovel.getDescricao())
                 .dormitorios(imovel.getDormitorios())
+                .suites(imovel.getSuites())
                 .banheiros(imovel.getBanheiros())
+                .vagasGaragem(imovel.getVagasGaragem())
                 .area(imovel.getArea())
                 .caracteristicas(imovel.getCaracteristicas())
                 .fotos(imovel.getFotos())
@@ -96,7 +101,9 @@ public class ImovelJpa {
                 .preco(this.preco)
                 .descricao(this.descricao)
                 .dormitorios(this.dormitorios)
+                .suites(this.suites)
                 .banheiros(this.banheiros)
+                .vagasGaragem(this.vagasGaragem)
                 .area(this.area)
                 .caracteristicas(this.caracteristicas)
                 .fotos(this.fotos)

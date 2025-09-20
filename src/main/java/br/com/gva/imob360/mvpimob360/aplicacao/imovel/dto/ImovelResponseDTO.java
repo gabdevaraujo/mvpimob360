@@ -24,7 +24,9 @@ public class ImovelResponseDTO {
     private StatusImovel status;
     private String descricao;
     private Integer dormitorios;
+    private Integer suites;
     private Integer banheiros;
+    private Integer vagasGaragem;
     private BigDecimal area;
     private List<String> caracteristicas;
     private List<String> fotos;
@@ -41,7 +43,9 @@ public class ImovelResponseDTO {
         this.status = imovel.getStatus();
         this.descricao = imovel.getDescricao();
         this.dormitorios = imovel.getDormitorios();
+        this.suites = imovel.getSuites();
         this.banheiros = imovel.getBanheiros();
+        this.vagasGaragem = imovel.getVagasGaragem();
         this.area = imovel.getArea();
         this.caracteristicas = imovel.getCaracteristicas();
         this.fotos = imovel.getFotos();
